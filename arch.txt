@@ -1,0 +1,13 @@
+src/
+├── assets/          # Imagens, fontes, ícones (o que não vier por CDN)
+├── components/
+│   ├── ui/          # Componentes base (Button, Input, Card, Modal...)
+│   └── layout/      # Header, Footer, Sidebar, Layout padrão de página
+├── pages/           # Páginas/rotas da aplicação
+├── hooks/           # Custom hooks
+├── services/        # API, integrações externas
+├── utils/           # Funções auxiliares
+├── types/           # Tipos globais TS
+├── contexts/        # React Context API
+├── lib/             # Configs de libs (axios, react-query, etc)
+└── styles/          # tailwind.css, globals + configs específicos

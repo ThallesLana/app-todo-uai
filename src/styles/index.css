@@ -1,0 +1,87 @@
+@import "tailwindcss";
+
+@theme {
+  --color-racing-red-50: oklch(94.78% 0.023 17.56);
+  --color-racing-red-100: oklch(89.44% 0.049 18.10);
+  --color-racing-red-200: oklch(79.43% 0.103 19.60);
+  --color-racing-red-300: oklch(70.52% 0.159 21.99);
+  --color-racing-red-400: oklch(63.58% 0.209 25.41);
+  --color-racing-red-500: oklch(59.55% 0.237 28.57);
+  --color-racing-red-600: oklch(50.47% 0.200 28.44);
+  --color-racing-red-700: oklch(40.98% 0.160 28.19);
+  --color-racing-red-800: oklch(30.93% 0.117 27.66);
+  --color-racing-red-900: oklch(19.98% 0.071 26.45);
+  --color-racing-red-950: oklch(16.47% 0.055 25.63);
+  
+  --color-coffee-primary: var(--coffee-with-milk-primary, #9F1239);
+  --color-coffee-background: var(--coffee-with-milk-background, #FFFBEB);
+  --color-coffee-surface: var(--coffee-with-milk-surface, #FEF3C7);
+  --color-coffee-text: var(--coffee-with-milk-text, #451A03);
+  --color-coffee-success: var(--coffee-with-milk-success, #15803D);
+  
+  --color-black-gold-primary: var(--black-gold-primary, #B91C1C);
+  --color-black-gold-background: var(--black-gold-background, #FDFBF7);
+  --color-black-gold-secondary: var(--black-gold-secondary, #64748B);
+  --color-black-gold-text: var(--black-gold-text, #1E293B);
+  --color-black-gold-accent: var(--black-gold-accent, #D97706);
+}
+
+:root {
+  --radius: 0.5rem;
+  
+  /* Coffee with Milk Theme */
+  --coffee-with-milk-primary: #9F1239;
+  --coffee-with-milk-background: #FFFBEB;
+  --coffee-with-milk-surface: #FEF3C7;
+  --coffee-with-milk-text: #451A03;
+  --coffee-with-milk-success: #15803D;
+
+  /* Black Gold Theme */
+  --black-gold-primary: #B91C1C;
+  --black-gold-background: #FDFBF7;
+  --black-gold-secondary: #64748B;
+  --black-gold-text: #1E293B;
+  --black-gold-accent: #D97706;
+  
+  /* Default theme */
+  --background: var(--coffee-with-milk-background);
+  --foreground: var(--coffee-with-milk-text);
+  --card: var(--coffee-with-milk-surface);
+  --card-foreground: var(--coffee-with-milk-text);
+  --primary: var(--coffee-with-milk-primary);
+  --primary-foreground: #ffffff;
+  --muted: #f1f5f9;
+  --muted-foreground: #64748b;
+  --accent: #f8fafc;
+  --accent-foreground: #0f172a;
+  --destructive: #ef4444;
+  --border: #e2e8f0;
+  --input: #e2e8f0;
+  --ring: #94a3b8;
+  --popover: var(--coffee-with-milk-background);
+  --popover-foreground: var(--coffee-with-milk-text);
+  --chart-1: #9CA3AF;
+  --chart-2: #6B7280;
+  --chart-3: #4B5563;
+  --chart-4: #374151;
+  --chart-5: #1F2937;
+  --sidebar: var(--coffee-with-milk-background);
+  --sidebar-foreground: var(--coffee-with-milk-text);
+  --sidebar-primary: var(--coffee-with-milk-primary);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #f8fafc;
+  --sidebar-accent-foreground: var(--coffee-with-milk-text);
+  --sidebar-border: #e2e8f0;
+  --sidebar-ring: #94a3b8;
+}
+
+* {
+  border-color: var(--border);
+  outline-color: var(--ring);
+  outline-offset: 2px;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+}
