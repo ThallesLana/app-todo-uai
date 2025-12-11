@@ -1,16 +1,17 @@
 import { useState } from 'react';
 import { Plus, X, Home, ListCheck, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import {useNavigate} from "react-router";
 
 function FAB() {
   const [isOpen, setIsOpen] = useState(false);
-
+  const navigate = useNavigate();
   const toggleFAB = () => setIsOpen(!isOpen);
 
   const actions = [
-    { icon: Home, label: 'Início', color: 'bg-blue-500 hover:bg-blue-600' },
-    { icon: ListCheck, label: 'Listas de Tarefas', color: 'bg-green-500 hover:bg-green-600' },
-    { icon: User, label: 'Perfil', color: 'bg-purple-500 hover:bg-purple-600' },
+    { icon: Home, label: 'Início', color: 'bg-blue-500 hover:bg-blue-600', route: '/' },
+    { icon: ListCheck, label: 'Listas de Tarefas', color: 'bg-green-500 hover:bg-green-600', route: '/tasklist' },
+    { icon: User, label: 'Perfil', color: 'bg-purple-500 hover:bg-purple-600', route: '/profile' },
   ];
 
   return (
@@ -40,7 +41,7 @@ function FAB() {
               size="icon"
               className={`w-12 h-12 rounded-full shadow-lg ${action.color} text-white transition-transform hover:scale-110`}
               onClick={() => {
-                console.log(`${action.label} clicked`);
+                navigate(action.route);
                 setIsOpen(false);
               }}
             >
@@ -52,7 +53,7 @@ function FAB() {
 
       <Button
         size="icon"
-        className={`fixed bottom-8 right-8 w-16 h-16 rounded-full shadow-2xl bg-gradient-to-br from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white transition-all duration-300 hover:scale-110 z-50 rotate-0 cursor-pointer`}
+        className={`fixed bottom-8 right-8 w-16 h-16 rounded-full shadow-2xl bg-gradient-to-br from-coffee-primary to-racing-red-800 hover:from-racing-red-800 hover:to-coffee-primary text-white transition-all duration-300 hover:scale-110 z-50 rotate-0 cursor-pointer`}
         onClick={toggleFAB}
       >
         {isOpen ? <X className="w-6 h-6" /> : <Plus className="w-6 h-6" />}
