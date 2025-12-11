@@ -1,0 +1,20 @@
+{
+  "redirects": [
+    {
+      "source": "/tasklist/",
+      "destination": "/tasklist",
+      "permanent": true
+    },
+    {
+      "source": "/profile/",
+      "destination": "/profile",
+      "permanent": true
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}
