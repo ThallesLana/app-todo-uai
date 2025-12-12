@@ -27,19 +27,19 @@ function FAB() {
         {actions.map((action, index) => (
           <div
             key={index}
-            className={`flex items-center gap-3 transition-all duration-300 cursor-pointer ${
+            className={`flex items-center gap-3 transition-all duration-300 ${
               isOpen
                 ? 'opacity-100 translate-y-0'
                 : 'opacity-0 translate-y-4 pointer-events-none'
             }`}
             style={{ transitionDelay: `${index * 50}ms` }}
           >
-            <span className="bg-white px-3 py-1 rounded-full shadow-lg text-sm font-medium text-slate-700 whitespace-nowrap">
+            <span className="bg-white px-3 py-1 rounded-full shadow-lg text-sm font-medium text-slate-700 whitespace-nowrap cursor-text">
               {action.label}
             </span>
             <Button
               size="icon"
-              className={`w-12 h-12 rounded-full shadow-lg ${action.color} text-white transition-transform hover:scale-110`}
+              className={`w-12 h-12 rounded-full shadow-lg ${action.color} text-white transition-transform hover:scale-110 cursor-pointer`}
               onClick={() => {
                 navigate(action.route);
                 setIsOpen(false);

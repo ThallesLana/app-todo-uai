@@ -24,6 +24,8 @@
   --color-black-gold-secondary: var(--black-gold-secondary, #64748B);
   --color-black-gold-text: var(--black-gold-text, #1E293B);
   --color-black-gold-accent: var(--black-gold-accent, #D97706);
+
+  --color-card: var(--coffee-with-milk-background, #FFFBEB);
 }
 
 :root {
@@ -76,12 +78,12 @@
 }
 
 * {
-  border-color: var(--border);
+  /* border-color: var(--border); */
   outline-color: var(--ring);
   outline-offset: 2px;
 }
 
 body {
-  background-color: var(--background);
+  background-color: var(--color-coffee-primary);
   color: var(--foreground);
 }
