@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
 
 import { AuthContext, type AuthContextValue, type AuthStatus } from "@/auth/AuthContext"
-import type { User } from "@/auth/authApi"
+import type { dataUser } from "@/auth/authApi"
 import { getMe, loginWithEmailAndPassword, logoutRequest } from "@/auth/authApi"
 
 type AuthProviderProps = {
@@ -10,7 +10,7 @@ type AuthProviderProps = {
 
 export function AuthProvider({ children }: AuthProviderProps) {
   const [status, setStatus] = useState<AuthStatus>("loading")
-  const [user, setUser] = useState<User | null>(null)
+  const [user, setUser] = useState<dataUser | null>(null)
 
   const refreshMe = useCallback(async () => {
     try {
