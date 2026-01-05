@@ -44,9 +44,12 @@ function Tasklist() {
 
   const [createOpen, setCreateOpen] = useState(false)
   const [editOpen, setEditOpen] = useState(false)
+  const [deleteOpen, setDeleteOpen] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [isDeleting, setIsDeleting] = useState(false)
 
   const [editing, setEditing] = useState<ITasklist | null>(null)
+  const [deleting, setDeleting] = useState<ITasklist | null>(null)
 
   const [name, setName] = useState("")
   const [description, setDescription] = useState("")
@@ -82,7 +85,11 @@ function Tasklist() {
     (value: string | undefined): keyof typeof ListColor | "" => {
       if (!value) return ""
       if (value in ListColor) return value as keyof typeof ListColor
-      const found = colorOptions.find(([, v]) => v === value)
+      const normalized = value.split(" ")[0] ?? value
+      const found = colorOptions.find(([, v]) => {
+        const token = String(v).split(" ")[0] ?? String(v)
+        return token === normalized
+      })
       return found ? found[0] : ""
     },
     [colorOptions]
@@ -94,6 +101,27 @@ function Tasklist() {
       return key ? ListColor[key] : ""
     },
     [getColorKeyFromUnknown]
+  )
+
+  const withBgAlpha = useCallback((classes: string, alpha: number): string => {
+    const tokens = classes.split(/\s+/).filter(Boolean)
+    const bgIndex = tokens.findIndex((t) => t.startsWith("bg-"))
+    if (bgIndex === -1) return classes
+
+    const bg = tokens[bgIndex]
+    if (bg.includes("/")) return classes
+    tokens[bgIndex] = `${bg}/${alpha}`
+    return tokens.join(" ")
+  }, [])
+
+  const getColorClassWithAlpha = useCallback(
+    (value: string | undefined, alpha?: number): string => {
+      const classes = getColorClass(value)
+      if (!classes) return ""
+      if (typeof alpha !== "number") return classes
+      return withBgAlpha(classes, alpha)
+    },
+    [getColorClass, withBgAlpha]
   )
 
   const clearFormFeedback = useCallback(() => {
@@ -214,17 +242,26 @@ function Tasklist() {
     }
   }
 
-  const onDelete = async (item: ITasklist) => {
+  const openDelete = (item: ITasklist) => {
     setPageError(null)
+    setDeleting(item)
+    setDeleteOpen(true)
+  }
 
-    const ok = window.confirm(`Tem certeza que deseja deletar a lista "${item.name}"?`)
-    if (!ok) return
+  const confirmDelete = async () => {
+    if (!deleting) return
 
+    setPageError(null)
+    setIsDeleting(true)
     try {
-      await apiFetch<void>(`/api/tasklist/${item._id}`, { method: "DELETE" })
-      setTasklists((prev) => prev.filter((t) => t._id !== item._id))
+      await apiFetch<void>(`/api/tasklist/${deleting._id}`, { method: "DELETE" })
+      setTasklists((prev) => prev.filter((t) => t._id !== deleting._id))
+      setDeleteOpen(false)
+      setDeleting(null)
     } catch {
-      setPageError("Não foi possível deletar a lista.")
+      setPageError("Não foi possível excluir a lista.")
+    } finally {
+      setIsDeleting(false)
     }
   }
 
@@ -300,7 +337,7 @@ function Tasklist() {
                     <div
                       className={
                         "size-4 rounded-sm border " +
-                        (color.length > 0 ? getColorClass(color) : "bg-amber-100/50 border-amber-100/50")
+                        (color.length > 0 ? getColorClassWithAlpha(color, 50) : "bg-amber-100/50 border-amber-100/50")
                       }
                       aria-label="Preview da cor"
                       title="Preview da cor"
@@ -376,7 +413,12 @@ function Tasklist() {
                   {tasklists.map((t) => (
                     <tr key={t._id} className={"border-b last:border-b-0"}>
                       <td className="py-3 px-2">
-                        <div className={"size-4 rounded-sm border " + (t.color ? getColorClass(t.color) : "bg-amber-100/50")}>
+                        <div
+                          className={
+                            "size-4 rounded-sm border " +
+                            (t.color ? getColorClassWithAlpha(t.color, 50) : "bg-amber-100/50")
+                          }
+                        >
                         </div>
                       </td>
                       <td className="py-3 px-2 font-medium">{t.name}</td>
@@ -397,9 +439,9 @@ function Tasklist() {
                             type="button"
                             variant="outline"
                             className="text-racing-red-500 cursor-pointer hover:translate-y-1 transition-all"
-                            onClick={() => void onDelete(t)}
+                            onClick={() => openDelete(t)}
                           >
-                            Deletar
+                            Excluir
                           </Button>
                         </div>
                       </td>
@@ -454,13 +496,11 @@ function Tasklist() {
                     Cor
                   </label>
                   <div className="flex items-center gap-2">
-                    <div
+                    <span
                       className={
-                        "size-4 rounded-sm border " +
-                        (color.length > 0 ? getColorClass(color) : "bg-amber-100/50 border-amber-100/50")
+                        "size-3 rounded-sm border " +
+                        (color.length > 0 ? getColorClassWithAlpha(color, 50) : "bg-amber-100/50 border-amber-100/50")
                       }
-                      aria-label="Preview da cor"
-                      title="Preview da cor"
                     />
                     <select
                       id="edit-color"
@@ -500,6 +540,46 @@ function Tasklist() {
                   disabled={isSubmitting}
                 >
                   {isSubmitting ? "Salvando..." : "Salvar"}
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+
+          <Dialog
+            open={deleteOpen}
+            onOpenChange={(open) => {
+              setDeleteOpen(open)
+              if (!open) setDeleting(null)
+            }}
+          >
+            <DialogContent className="bg-white border-gray-200">
+              <DialogHeader>
+                <DialogTitle>Excluir tasklist</DialogTitle>
+                <DialogDescription>
+                  Tem certeza que deseja excluir a lista "{deleting?.name}"?
+                </DialogDescription>
+              </DialogHeader>
+
+              <DialogFooter>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    setDeleteOpen(false)
+                    setDeleting(null)
+                  }}
+                  disabled={isDeleting}
+                >
+                  Cancelar
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="text-racing-red-500 cursor-pointer"
+                  onClick={() => void confirmDelete()}
+                  disabled={isDeleting || !deleting}
+                >
+                  {isDeleting ? "Excluindo..." : "Excluir"}
                 </Button>
               </DialogFooter>
             </DialogContent>
