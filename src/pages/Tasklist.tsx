@@ -354,6 +354,7 @@ function Tasklist() {
                     id="create-name"
                     className={inputClass + (fieldErrors.name ? " " + invalidClass : "")}
                     value={name}
+                    placeholder="nome da lista"
                     onChange={(e) => setName(e.target.value)}
                     onBlur={validateNameOnBlur}
                     disabled={isSubmitting}
@@ -370,6 +371,7 @@ function Tasklist() {
                     id="create-description"
                     className={inputClass}
                     value={description}
+                    placeholder="descrição da lista"
                     onChange={(e) => setDescription(e.target.value)}
                     disabled={isSubmitting}
                   />
@@ -516,6 +518,7 @@ function Tasklist() {
                     id="edit-name"
                     className={inputClass + (fieldErrors.name ? " " + invalidClass : "")}
                     value={name}
+                    placeholder="nome da lista"
                     onChange={(e) => setName(e.target.value)}
                     onBlur={validateNameOnBlur}
                     disabled={isSubmitting}
@@ -532,6 +535,7 @@ function Tasklist() {
                     id="edit-description"
                     className={inputClass}
                     value={description}
+                    placeholder="descrição da lista"
                     onChange={(e) => setDescription(e.target.value)}
                     disabled={isSubmitting}
                   />
