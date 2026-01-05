@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { buildDateAndTime } from "@/lib/utils"
-import type { response, UserModel } from "@/models/user"
+import type { IResponse, IUserModel } from "@/models/user"
 
 function getInitials(name: string): string {
   const parts = name
@@ -24,7 +24,7 @@ function Profile() {
 
   const userId = authUser?.data.user._id
 
-  const [user, setUser] = useState<UserModel | null>(null)
+  const [user, setUser] = useState<IUserModel | null>(null)
   const [name, setName] = useState("")
 
   const [isLoading, setIsLoading] = useState(false)
@@ -47,7 +47,7 @@ function Profile() {
 
       setIsLoading(true)
       try {
-        const response = await apiFetch<response>(`/api/users/${userId}`, {
+        const response = await apiFetch<IResponse>(`/api/users/${userId}`, {
           method: "GET",
         })
 

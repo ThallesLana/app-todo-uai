@@ -1,4 +1,4 @@
-export interface UserModel {
+export interface IUserModel {
   _id: string
   googleId?: string
   email: string
@@ -9,8 +9,8 @@ export interface UserModel {
   lastLogin: string
 }
 
-export interface response {
-  data: UserModel
+export interface IResponse {
+  data: IUserModel
   statusCode: number
   success: boolean
 }
