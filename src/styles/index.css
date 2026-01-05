@@ -1,6 +1,11 @@
 @import "tailwindcss";
 
 @theme {
+  --color-primary: var(--coffee-with-milk-primary, #9F1239);
+  --color-background: var(--coffee-with-milk-background, #FFFBEB);
+  --color-foreground: var(--coffee-with-milk-text, #451A03);
+  --color-border: var(--border, #e2e8f0);
+
   --color-racing-red-50: oklch(94.78% 0.023 17.56);
   --color-racing-red-100: oklch(89.44% 0.049 18.10);
   --color-racing-red-200: oklch(79.43% 0.103 19.60);
@@ -44,6 +49,19 @@
   --black-gold-secondary: #64748B;
   --black-gold-text: #1E293B;
   --black-gold-accent: #D97706;
+
+  /* Tasklist Colors */
+  --tasklist-blue-light: #87CEEB;
+  --tasklist-green-light: #98FF98;
+  --tasklist-red-light: #f54b4bff;
+  --tasklist-yellow-light: #FFFACD;
+  --tasklist-orange-light: #FFDAB9;
+
+  --tasklist-blue-dark: #001F3F;
+  --tasklist-green-dark: #228B22;
+  --tasklist-red-dark: #800020;
+  --tasklist-gray-dark: #2F4F4F;
+  --tasklist-purple-dark: #8E4585;
   
   /* Default theme */
   --background: var(--coffee-with-milk-background);
