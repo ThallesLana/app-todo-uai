@@ -7,6 +7,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { buildDateAndTime } from "@/lib/utils"
 import type { IResponse, IUserModel } from "@/models/user"
+import { toast } from "@/components/ui/use-toast"
 
 function getInitials(name: string): string {
   const parts = name
@@ -69,12 +70,22 @@ function Profile() {
 
     if (!userId) {
       setError("Não foi possível identificar seu usuário.")
+      toast({
+        variant: "error",
+        title: "Erro",
+        description: "Não foi possível identificar seu usuário.",
+      })
       return
     }
 
     const trimmedName = name.trim()
     if (!trimmedName) {
       setError("O nome não pode ficar vazio.")
+      toast({
+        variant: "error",
+        title: "Nome inválido",
+        description: "O nome não pode ficar vazio.",
+      })
       return
     }
 
@@ -89,8 +100,18 @@ function Profile() {
 
       setUser((prev) => (prev ? { ...prev, name: trimmedName } : prev))
       setSuccessMessage("Nome atualizado com sucesso.")
+      toast({
+        variant: "success",
+        title: "Perfil atualizado",
+        description: "Seu nome foi atualizado com sucesso.",
+      })
     } catch {
       setError("Não foi possível salvar seu nome.")
+      toast({
+        variant: "error",
+        title: "Erro ao salvar",
+        description: "Não foi possível salvar seu nome. Tente novamente.",
+      })
     } finally {
       setIsSaving(false)
     }

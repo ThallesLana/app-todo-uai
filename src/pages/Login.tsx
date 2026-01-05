@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { getGoogleLoginUrl } from "@/auth/authApi"
 import { useAuth } from "@/auth/useAuth"
+import { toast } from "@/components/ui/use-toast"
 
 const AUTH_REDIRECT_KEY = "todo-uai:auth:redirect"
 
@@ -39,9 +40,19 @@ function Login() {
 
     try {
       await login({ email, password })
+      toast({
+        variant: "success",
+        title: "Login realizado",
+        description: "Você entrou com sucesso.",
+      })
       navigate(redirectTo, { replace: true })
     } catch {
       setError("Não foi possível autenticar. Verifique suas credenciais.")
+      toast({
+        variant: "error",
+        title: "Erro no login",
+        description: "Não foi possível autenticar. Verifique suas credenciais.",
+      })
     } finally {
       setIsSubmitting(false)
     }

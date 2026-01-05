@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/dialog"
 import { buildDateAndTime } from "@/lib/utils"
 import { ListColor, type ITasklist, type ITasklistCreate, type ITasklistUpdate } from "@/models/tasklist"
+import { toast } from "@/components/ui/use-toast"
 
 type TasklistListResponse =
   | ITasklist[]
@@ -179,12 +180,22 @@ function Tasklist() {
     clearFormFeedback()
     if (!userId) {
       setFormError("Não foi possível identificar seu usuário.")
+      toast({
+        variant: "error",
+        title: "Erro",
+        description: "Não foi possível identificar seu usuário.",
+      })
       return
     }
 
     const trimmedName = name.trim()
     if (!trimmedName) {
       setFieldErrors({ name: "O nome é obrigatório." })
+      toast({
+        variant: "warning",
+        title: "Nome obrigatório",
+        description: "Informe um nome para criar a lista.",
+      })
       return
     }
 
@@ -203,8 +214,18 @@ function Tasklist() {
       })
       setCreateOpen(false)
       await fetchTasklists()
+      toast({
+        variant: "success",
+        title: "Lista criada",
+        description: "A tasklist foi criada com sucesso.",
+      })
     } catch {
       setFormError("Não foi possível criar a lista.")
+      toast({
+        variant: "error",
+        title: "Erro ao criar",
+        description: "Não foi possível criar a tasklist. Tente novamente.",
+      })
     } finally {
       setIsSubmitting(false)
     }
@@ -217,6 +238,11 @@ function Tasklist() {
     const trimmedName = name.trim()
     if (!trimmedName) {
       setFieldErrors({ name: "O nome é obrigatório." })
+      toast({
+        variant: "warning",
+        title: "Nome obrigatório",
+        description: "Informe um nome para salvar a lista.",
+      })
       return
     }
 
@@ -235,8 +261,18 @@ function Tasklist() {
       setEditOpen(false)
       setEditing(null)
       await fetchTasklists()
+      toast({
+        variant: "success",
+        title: "Lista atualizada",
+        description: "A tasklist foi atualizada com sucesso.",
+      })
     } catch {
       setFormError("Não foi possível atualizar a lista.")
+      toast({
+        variant: "error",
+        title: "Erro ao atualizar",
+        description: "Não foi possível atualizar a tasklist. Tente novamente.",
+      })
     } finally {
       setIsSubmitting(false)
     }
@@ -258,8 +294,18 @@ function Tasklist() {
       setTasklists((prev) => prev.filter((t) => t._id !== deleting._id))
       setDeleteOpen(false)
       setDeleting(null)
+      toast({
+        variant: "success",
+        title: "Lista excluída",
+        description: "A tasklist foi excluída com sucesso.",
+      })
     } catch {
       setPageError("Não foi possível excluir a lista.")
+      toast({
+        variant: "error",
+        title: "Erro ao excluir",
+        description: "Não foi possível excluir a tasklist. Tente novamente.",
+      })
     } finally {
       setIsDeleting(false)
     }

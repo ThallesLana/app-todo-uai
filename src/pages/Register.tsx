@@ -5,6 +5,7 @@ import { useAuth } from "@/auth/useAuth"
 import { registerWithEmailAndPassword } from "@/auth/authApi"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { toast } from "@/components/ui/use-toast"
 
 type RegisterForm = {
   name: string
@@ -28,9 +29,19 @@ function Register() {
     try {
       await registerWithEmailAndPassword(form)
       await refreshMe()
+      toast({
+        variant: "success",
+        title: "Conta criada",
+        description: "Sua conta foi criada com sucesso.",
+      })
       navigate("/", { replace: true })
     } catch {
       setError("Não foi possível criar sua conta. Verifique os dados e tente novamente.")
+      toast({
+        variant: "error",
+        title: "Erro ao criar conta",
+        description: "Não foi possível criar sua conta. Verifique os dados e tente novamente.",
+      })
     } finally {
       setIsSubmitting(false)
     }
