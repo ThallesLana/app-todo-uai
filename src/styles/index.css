@@ -120,3 +120,53 @@ body {
   background-color: var(--color-coffee-primary);
   color: var(--foreground);
 }
+
+@layer utilities {
+  .bg-tasklist-blue-light { background-color: var(--tasklist-blue-light); }
+  .bg-tasklist-green-light { background-color: var(--tasklist-green-light); }
+  .bg-tasklist-red-light { background-color: var(--tasklist-red-light); }
+  .bg-tasklist-yellow { background-color: var(--tasklist-yellow-light); }
+  .bg-tasklist-orange { background-color: var(--tasklist-orange-light); }
+
+  .bg-tasklist-blue-dark { background-color: var(--tasklist-blue-dark); }
+  .bg-tasklist-green-dark { background-color: var(--tasklist-green-dark); }
+  .bg-tasklist-red-dark { background-color: var(--tasklist-red-dark); }
+  .bg-tasklist-gray-dark { background-color: var(--tasklist-gray-dark); }
+  .bg-tasklist-purple-dark { background-color: var(--tasklist-purple-dark); }
+
+  .bg-tasklist-blue-light\/50 { background-color: color-mix(in srgb, var(--tasklist-blue-light) 50%, transparent); }
+  .bg-tasklist-green-light\/50 { background-color: color-mix(in srgb, var(--tasklist-green-light) 50%, transparent); }
+  .bg-tasklist-red-light\/50 { background-color: color-mix(in srgb, var(--tasklist-red-light) 50%, transparent); }
+  .bg-tasklist-yellow\/50 { background-color: color-mix(in srgb, var(--tasklist-yellow-light) 70%, transparent); }
+  .bg-tasklist-orange\/50 { background-color: color-mix(in srgb, var(--tasklist-orange-light) 90%, transparent); }
+
+  .bg-tasklist-blue-dark\/50 { background-color: color-mix(in srgb, var(--tasklist-blue-dark) 65%, transparent); }
+  .bg-tasklist-green-dark\/50 { background-color: color-mix(in srgb, var(--tasklist-green-dark) 65%, transparent); }
+  .bg-tasklist-red-dark\/50 { background-color: color-mix(in srgb, var(--tasklist-red-dark) 50%, transparent); }
+  .bg-tasklist-gray-dark\/50 { background-color: color-mix(in srgb, var(--tasklist-gray-dark) 50%, transparent); }
+  .bg-tasklist-purple-dark\/50 { background-color: color-mix(in srgb, var(--tasklist-purple-dark) 70%, transparent); }
+
+  .border-tasklist-blue-light { border-color: var(--tasklist-blue-light); }
+  .border-tasklist-green-light { border-color: var(--tasklist-green-light); }
+  .border-tasklist-red-light { border-color: var(--tasklist-red-light); }
+  .border-tasklist-yellow { border-color: var(--tasklist-yellow-light); }
+  .border-tasklist-orange { border-color: var(--tasklist-orange-light); }
+
+  .border-tasklist-blue-dark { border-color: var(--tasklist-blue-dark); }
+  .border-tasklist-green-dark { border-color: var(--tasklist-green-dark); }
+  .border-tasklist-red-dark { border-color: var(--tasklist-red-dark); }
+  .border-tasklist-gray-dark { border-color: var(--tasklist-gray-dark); }
+  .border-tasklist-purple-dark { border-color: var(--tasklist-purple-dark); }
+
+  .border-tasklist-blue-light\/50 { border-color: color-mix(in srgb, var(--tasklist-blue-light) 50%, transparent); }
+  .border-tasklist-green-light\/50 { border-color: color-mix(in srgb, var(--tasklist-green-light) 50%, transparent); }
+  .border-tasklist-red-light\/50 { border-color: color-mix(in srgb, var(--tasklist-red-light) 50%, transparent); }
+  .border-tasklist-yellow\/50 { border-color: color-mix(in srgb, var(--tasklist-yellow-light) 50%, transparent); }
+  .border-tasklist-orange\/50 { border-color: color-mix(in srgb, var(--tasklist-orange-light) 50%, transparent); }
+
+  .border-tasklist-blue-dark\/50 { border-color: color-mix(in srgb, var(--tasklist-blue-dark) 50%, transparent); }
+  .border-tasklist-green-dark\/50 { border-color: color-mix(in srgb, var(--tasklist-green-dark) 50%, transparent); }
+  .border-tasklist-red-dark\/50 { border-color: color-mix(in srgb, var(--tasklist-red-dark) 50%, transparent); }
+  .border-tasklist-gray-dark\/50 { border-color: color-mix(in srgb, var(--tasklist-gray-dark) 50%, transparent); }
+  .border-tasklist-purple-dark\/50 { border-color: color-mix(in srgb, var(--tasklist-purple-dark) 50%, transparent); }
+}
