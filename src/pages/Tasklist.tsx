@@ -1,9 +1,513 @@
-function Tasklist() {
-  return (
-    <>
-      <h1 className="text-2xl text-center font-bold">Welcome to the Tasklist Page</h1>
-    </>
-  );
+import { useCallback, useEffect, useMemo, useState } from "react"
+
+import { apiFetch } from "@/api/http"
+import { useAuth } from "@/auth/useAuth"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog"
+import { buildDateAndTime } from "@/lib/utils"
+import { ListColor, type ITasklist, type ITasklistCreate, type ITasklistUpdate } from "@/models/tasklist"
+
+type TasklistListResponse =
+  | ITasklist[]
+  | { data: ITasklist[] }
+  | { data: { tasklists: ITasklist[] } }
+
+function parseTasklists(response: TasklistListResponse): ITasklist[] {
+  if (Array.isArray(response)) return response
+  const data = response.data as unknown
+  if (Array.isArray(data)) return data
+  if (data && typeof data === "object" && Array.isArray((data as Record<string, unknown>).tasklists)) {
+    return (data as { tasklists: ITasklist[] }).tasklists
+  }
+  return []
 }
 
-export default Tasklist;
+function Tasklist() {
+  const { user: authUser, status } = useAuth()
+  const userId = authUser?.data.user._id
+
+  const [tasklists, setTasklists] = useState<ITasklist[]>([])
+  const [isLoading, setIsLoading] = useState(false)
+  const [pageError, setPageError] = useState<string | null>(null)
+
+  const [formError, setFormError] = useState<string | null>(null)
+  const [fieldErrors, setFieldErrors] = useState<{ name?: string }>({})
+
+  const [createOpen, setCreateOpen] = useState(false)
+  const [editOpen, setEditOpen] = useState(false)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+
+  const [editing, setEditing] = useState<ITasklist | null>(null)
+
+  const [name, setName] = useState("")
+  const [description, setDescription] = useState("")
+  const [color, setColor] = useState<string>("")
+
+  const colorOptions = useMemo(
+    () =>
+      Object.entries(ListColor) as Array<[
+        keyof typeof ListColor,
+        (typeof ListColor)[keyof typeof ListColor],
+      ]>,
+    []
+  )
+
+  const colorLabels = useMemo(
+    () =>
+      ({
+        blue_light: "Azul Claro",
+        green_light: "Verde Claro",
+        red_light: "Vermelho Claro",
+        yellow: "Amarelo",
+        orange: "Laranja",
+        blue_dark: "Azul Escuro",
+        green_dark: "Verde Escuro",
+        red_dark: "Vermelho Escuro",
+        gray: "Cinza",
+        purple: "Roxo",
+      }) satisfies Record<keyof typeof ListColor, string>,
+    []
+  )
+
+  const getColorKeyFromUnknown = useCallback(
+    (value: string | undefined): keyof typeof ListColor | "" => {
+      if (!value) return ""
+      if (value in ListColor) return value as keyof typeof ListColor
+      const found = colorOptions.find(([, v]) => v === value)
+      return found ? found[0] : ""
+    },
+    [colorOptions]
+  )
+
+  const getColorClass = useCallback(
+    (value: string | undefined): string => {
+      const key = getColorKeyFromUnknown(value)
+      return key ? ListColor[key] : ""
+    },
+    [getColorKeyFromUnknown]
+  )
+
+  const clearFormFeedback = useCallback(() => {
+    setFormError(null)
+    setFieldErrors({})
+  }, [])
+
+  const resetForm = useCallback(() => {
+    setName("")
+    setDescription("")
+    setColor("")
+  }, [])
+
+  const fetchTasklists = useCallback(async () => {
+    setPageError(null)
+
+    if (status === "loading") return
+    if (!userId) {
+      setPageError("Não foi possível identificar seu usuário.")
+      return
+    }
+
+    setIsLoading(true)
+    try {
+      const response = await apiFetch<TasklistListResponse>(`/api/tasklist/${userId}`, { method: "GET" })
+      setTasklists(parseTasklists(response))
+    } catch {
+      setPageError("Não foi possível carregar suas listas.")
+    } finally {
+      setIsLoading(false)
+    }
+  }, [status, userId])
+
+  useEffect(() => {
+    void fetchTasklists()
+  }, [fetchTasklists])
+
+  const openCreate = () => {
+    resetForm()
+    clearFormFeedback()
+    setEditing(null)
+    setCreateOpen(true)
+  }
+
+  const openEdit = (item: ITasklist) => {
+    clearFormFeedback()
+    setEditing(item)
+    setName(item.name)
+    setDescription(item.description ?? "")
+    setColor(getColorKeyFromUnknown(item.color ?? ""))
+    setEditOpen(true)
+  }
+
+  const onCreate = async () => {
+    clearFormFeedback()
+    if (!userId) {
+      setFormError("Não foi possível identificar seu usuário.")
+      return
+    }
+
+    const trimmedName = name.trim()
+    if (!trimmedName) {
+      setFieldErrors({ name: "O nome é obrigatório." })
+      return
+    }
+
+    const body: ITasklistCreate = {
+      name: trimmedName,
+      description: description.trim() ? description.trim() : undefined,
+      color: color.trim() ? color.trim() : undefined,
+      userId,
+    }
+
+    setIsSubmitting(true)
+    try {
+      await apiFetch<void>("/api/tasklist", {
+        method: "POST",
+        body,
+      })
+      setCreateOpen(false)
+      await fetchTasklists()
+    } catch {
+      setFormError("Não foi possível criar a lista.")
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  const onUpdate = async () => {
+    clearFormFeedback()
+    if (!editing) return
+
+    const trimmedName = name.trim()
+    if (!trimmedName) {
+      setFieldErrors({ name: "O nome é obrigatório." })
+      return
+    }
+
+    const body: ITasklistUpdate = {
+      name: trimmedName,
+      description: description.trim() ? description.trim() : undefined,
+      color: color.trim() ? color.trim() : undefined,
+    }
+
+    setIsSubmitting(true)
+    try {
+      await apiFetch<void>(`/api/tasklist/${editing._id}`, {
+        method: "PATCH",
+        body,
+      })
+      setEditOpen(false)
+      setEditing(null)
+      await fetchTasklists()
+    } catch {
+      setFormError("Não foi possível atualizar a lista.")
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  const onDelete = async (item: ITasklist) => {
+    setPageError(null)
+
+    const ok = window.confirm(`Tem certeza que deseja deletar a lista "${item.name}"?`)
+    if (!ok) return
+
+    try {
+      await apiFetch<void>(`/api/tasklist/${item._id}`, { method: "DELETE" })
+      setTasklists((prev) => prev.filter((t) => t._id !== item._id))
+    } catch {
+      setPageError("Não foi possível deletar a lista.")
+    }
+  }
+
+  const inputClass = "h-9 rounded-md border bg-background px-3 text-sm disabled:cursor-not-allowed disabled:opacity-50"
+  const invalidClass = "border-racing-red-500 focus-visible:outline-racing-red-500"
+
+  const validateNameOnBlur = () => {
+    if (!fieldErrors.name) return
+    if (name.trim().length > 0) {
+      setFieldErrors((prev) => ({ ...prev, name: undefined }))
+    }
+  }
+
+  return (
+    <div className="min-h-screen p-4 bg-card/50">
+      <Card className="max-w-6xl mx-auto bg-coffee-surface">
+        <CardHeader className="flex flex-row items-center justify-between gap-4">
+          <CardTitle className="text-2xl">Tasklists</CardTitle>
+
+          <Dialog open={createOpen} onOpenChange={setCreateOpen}>
+            <DialogTrigger asChild>
+              <Button
+                type="button"
+                className="bg-coffee-success text-white hover:bg-coffee-success/80 cursor-pointer"
+                onClick={openCreate}
+              >
+                Criar
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="bg-white border-gray-200">
+              <DialogHeader>
+                <DialogTitle>Criar tasklist</DialogTitle>
+                <DialogDescription>Preencha os dados da lista.</DialogDescription>
+              </DialogHeader>
+
+              {formError && <p className="text-sm text-racing-red-500">{formError}</p>}
+
+              <div className="grid grid-cols-1 gap-4">
+                <div className="flex flex-col gap-1">
+                  <label className="text-sm font-medium" htmlFor="create-name">
+                    Nome
+                  </label>
+                  <input
+                    id="create-name"
+                    className={inputClass + (fieldErrors.name ? " " + invalidClass : "")}
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    onBlur={validateNameOnBlur}
+                    disabled={isSubmitting}
+                    aria-invalid={Boolean(fieldErrors.name)}
+                  />
+                  {fieldErrors.name && <p className="text-xs text-racing-red-500">{fieldErrors.name}</p>}
+                </div>
+
+                <div className="flex flex-col gap-1">
+                  <label className="text-sm font-medium" htmlFor="create-description">
+                    Descrição
+                  </label>
+                  <input
+                    id="create-description"
+                    className={inputClass}
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    disabled={isSubmitting}
+                  />
+                </div>
+
+                <div className="flex flex-col gap-1">
+                  <label className="text-sm font-medium" htmlFor="create-color">
+                    Cor
+                  </label>
+                  <div className="flex items-center gap-2">
+                    <div
+                      className={
+                        "size-4 rounded-sm border " +
+                        (color.length > 0 ? getColorClass(color) : "bg-amber-100/50 border-amber-100/50")
+                      }
+                      aria-label="Preview da cor"
+                      title="Preview da cor"
+                    />
+                    <select
+                      id="create-color"
+                      className={inputClass + " flex-1"}
+                      value={color}
+                      onChange={(e) => setColor(e.target.value)}
+                      disabled={isSubmitting}
+                    >
+                      <option value="">Padrão</option>
+                      {colorOptions.map(([key]) => (
+                        <option key={key} value={key}>
+                          {colorLabels[key]}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <DialogFooter>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    setCreateOpen(false)
+                    clearFormFeedback()
+                  }}
+                  disabled={isSubmitting}
+                >
+                  Cancelar
+                </Button>
+                <Button
+                  type="button"
+                  className="bg-coffee-success text-white hover:bg-coffee-success/80 cursor-pointer"
+                  onClick={onCreate}
+                  disabled={isSubmitting}
+                >
+                  {isSubmitting ? "Salvando..." : "Salvar"}
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+        </CardHeader>
+
+        <CardContent>
+          {pageError && <p className="text-sm text-racing-red-500 mb-4">{pageError}</p>}
+
+          {isLoading && <p className="text-sm text-gray-600">Carregando...</p>}
+
+          {!isLoading && tasklists.length === 0 && (
+            <div className="py-8">
+              <p className="text-sm text-gray-600 text-center">Nenhuma tasklist cadastrada.</p>
+            </div>
+          )}
+
+          {!isLoading && tasklists.length > 0 && (
+            <div className="w-full overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b">
+                    <th className="text-left py-3 px-2">Cor</th>
+                    <th className="text-left py-3 px-2">Nome</th>
+                    <th className="text-left py-3 px-2">Descrição</th>
+                    <th className="text-left py-3 px-2">Criada em</th>
+                    <th className="text-left py-3 px-2">Atualizada em</th>
+                    <th className="text-right py-3 px-2">Ações</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {tasklists.map((t) => (
+                    <tr key={t._id} className={"border-b last:border-b-0"}>
+                      <td className="py-3 px-2">
+                        <div className={"size-4 rounded-sm border " + (t.color ? getColorClass(t.color) : "bg-amber-100/50")}>
+                        </div>
+                      </td>
+                      <td className="py-3 px-2 font-medium">{t.name}</td>
+                      <td className="py-3 px-2 text-gray-700">{t.description ?? "-"}</td>
+                      <td className="py-3 px-2">{buildDateAndTime(t.createdAt)}</td>
+                      <td className="py-3 px-2">{buildDateAndTime(t.updatedAt)}</td>
+                      <td className="py-3 px-2">
+                        <div className="flex items-center justify-end gap-2">
+                          <Button
+                            type="button"
+                            variant="outline"
+                            className="cursor-pointer hover:translate-y-1 transition-all"
+                            onClick={() => openEdit(t)}
+                          >
+                            Editar
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            className="text-racing-red-500 cursor-pointer hover:translate-y-1 transition-all"
+                            onClick={() => void onDelete(t)}
+                          >
+                            Deletar
+                          </Button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          <Dialog open={editOpen} onOpenChange={setEditOpen}>
+            <DialogContent className="bg-white border-gray-200">
+              <DialogHeader>
+                <DialogTitle>Editar tasklist</DialogTitle>
+                <DialogDescription>Altere os dados e salve.</DialogDescription>
+              </DialogHeader>
+
+              {formError && <p className="text-sm text-racing-red-500">{formError}</p>}
+
+              <div className="grid grid-cols-1 gap-4">
+                <div className="flex flex-col gap-1">
+                  <label className="text-sm font-medium" htmlFor="edit-name">
+                    Nome
+                  </label>
+                  <input
+                    id="edit-name"
+                    className={inputClass + (fieldErrors.name ? " " + invalidClass : "")}
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    onBlur={validateNameOnBlur}
+                    disabled={isSubmitting}
+                    aria-invalid={Boolean(fieldErrors.name)}
+                  />
+                  {fieldErrors.name && <p className="text-xs text-racing-red-500">{fieldErrors.name}</p>}
+                </div>
+
+                <div className="flex flex-col gap-1">
+                  <label className="text-sm font-medium" htmlFor="edit-description">
+                    Descrição
+                  </label>
+                  <input
+                    id="edit-description"
+                    className={inputClass}
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    disabled={isSubmitting}
+                  />
+                </div>
+
+                <div className="flex flex-col gap-1">
+                  <label className="text-sm font-medium" htmlFor="edit-color">
+                    Cor
+                  </label>
+                  <div className="flex items-center gap-2">
+                    <div
+                      className={
+                        "size-4 rounded-sm border " +
+                        (color.length > 0 ? getColorClass(color) : "bg-amber-100/50 border-amber-100/50")
+                      }
+                      aria-label="Preview da cor"
+                      title="Preview da cor"
+                    />
+                    <select
+                      id="edit-color"
+                      className={inputClass + " flex-1"}
+                      value={color}
+                      onChange={(e) => setColor(e.target.value)}
+                      disabled={isSubmitting}
+                    >
+                      <option value="">Padrão</option>
+                      {colorOptions.map(([key]) => (
+                        <option key={key} value={key}>
+                          {colorLabels[key]}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <DialogFooter>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    setEditOpen(false)
+                    setEditing(null)
+                    clearFormFeedback()
+                  }}
+                  disabled={isSubmitting}
+                >
+                  Cancelar
+                </Button>
+                <Button
+                  type="button"
+                  className="bg-coffee-success text-white hover:bg-coffee-success/80 cursor-pointer"
+                  onClick={onUpdate}
+                  disabled={isSubmitting}
+                >
+                  {isSubmitting ? "Salvando..." : "Salvar"}
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+        </CardContent>
+      </Card>
+    </div>
+  )
+}
+
+export default Tasklist

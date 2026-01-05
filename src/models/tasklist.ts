@@ -23,3 +23,16 @@ export interface ITasklist {
   createdAt: string;
   updatedAt: string;
 }
+
+export interface ITasklistCreate {
+  name: string;
+  description?: string;
+  color?: ListColor | string;
+  userId: string;
+}
+
+export interface ITasklistUpdate {
+  name?: string;
+  description?: string;
+  color?: ListColor | string;
+}

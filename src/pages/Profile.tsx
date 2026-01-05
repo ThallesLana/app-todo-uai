@@ -97,8 +97,8 @@ function Profile() {
   }
 
   return (
-    <div className="min-h-screen flex items-start justify-center p-4 bg-coffee-surface">
-      <Card className="w-full max-w-2xl">
+    <div className="min-h-screen flex items-start justify-center p-4 bg-card/50">
+      <Card className="w-full max-w-2xl border-primary bg-coffee-surface">
         <CardHeader className="gap-4">
           <div className="flex items-center gap-4">
             <Avatar className="size-14">

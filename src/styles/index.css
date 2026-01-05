@@ -31,6 +31,21 @@
   --color-black-gold-accent: var(--black-gold-accent, #D97706);
 
   --color-card: var(--coffee-with-milk-background, #FFFBEB);
+
+  --color-tasklist-blue-light: var(--tasklist-blue-light);
+  --color-tasklist-green-light: var(--tasklist-green-light);
+  --color-tasklist-red-light: var(--tasklist-red-light);
+  --color-tasklist-yellow-light: var(--tasklist-yellow-light);
+  --color-tasklist-orange-light: var(--tasklist-orange-light);
+
+  --color-tasklist-blue-dark: var(--tasklist-blue-dark);
+  --color-tasklist-green-dark: var(--tasklist-green-dark);
+  --color-tasklist-red-dark: var(--tasklist-red-dark);
+  --color-tasklist-gray-dark: var(--tasklist-gray-dark);
+  --color-tasklist-purple-dark: var(--tasklist-purple-dark);
+
+  --color-tasklist-yellow: var(--tasklist-yellow-light);
+  --color-tasklist-orange: var(--tasklist-orange-light);
 }
 
 :root {

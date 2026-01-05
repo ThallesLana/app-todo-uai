@@ -20,7 +20,7 @@ function Home() {
   return (
     <>
       <div className={'p-4'}>
-        <div className={'row '}>
+        <div className={'row'}>
           <p className={'text-4xl text-center pb-2 border-b-2 font-bold border-racing-red-500'}>Listas de trem procê fazer</p>
         </div>
         <div className={'mt-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4'}>
