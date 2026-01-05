@@ -66,6 +66,7 @@ function Login() {
                 className="h-9 rounded-md border bg-background px-3 text-sm"
                 type="email"
                 autoComplete="email"
+                placeholder="seuemail@email.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
@@ -81,6 +82,7 @@ function Login() {
                 className="h-9 rounded-md border bg-background px-3 text-sm"
                 type="password"
                 autoComplete="current-password"
+                placeholder="sua senha"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required

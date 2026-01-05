@@ -56,6 +56,7 @@ function Register() {
                 type="text"
                 autoComplete="name"
                 value={form.name}
+                placeholder="seu nome"
                 onChange={(e) => setForm((prev) => ({ ...prev, name: e.target.value }))}
                 minLength={3}
                 required
@@ -72,6 +73,7 @@ function Register() {
                 type="email"
                 autoComplete="email"
                 value={form.email}
+                placeholder="seuemail@email.com"
                 onChange={(e) => setForm((prev) => ({ ...prev, email: e.target.value }))}
                 required
               />
@@ -87,6 +89,7 @@ function Register() {
                 type="password"
                 autoComplete="new-password"
                 value={form.password}
+                placeholder="sua senha"
                 onChange={(e) => setForm((prev) => ({ ...prev, password: e.target.value }))}
                 minLength={6}
                 required
