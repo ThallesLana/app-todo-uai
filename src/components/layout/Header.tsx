@@ -39,14 +39,14 @@ function Header() {
   }
 
   return (
-    <header className="w-full flex items-center justify-between p-4 bg-coffee-surface">
-      <div className="">
-        <img src="/assets/todo_uai.svg" alt="Todo UAI" className="h-16" />
+    <header className="w-full flex items-center justify-between p-4 bg-amber-100/80 backdrop-blur-md border-b border-primary/40">
+      <div className="flex items-center gap-3">
+        <img src="/assets/todo_uai.svg" alt="Todo Uai" className="h-8 w-8 cursor-pointer" onClick={() => window.location.href = "/"} />
       </div>
       <div>
         <DropdownMenu open={isMenuOpen} onOpenChange={onMenuOpenChange}>
           <DropdownMenuTrigger asChild>
-              <Avatar className="h-8 w-8 rounded-lg cursor-pointer">
+              <Avatar className="h-8 w-8 rounded-lg cursor-pointer selection:bg-transparent">
                 <AvatarImage src={avatarSrc} alt={userDataRef?.name ?? userDataRef?.email ?? "User"} />
                 <AvatarFallback className="rounded-lg border">{initials}</AvatarFallback>
               </Avatar>
