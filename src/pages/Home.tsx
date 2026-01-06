@@ -342,7 +342,8 @@ function Home() {
             const accentClass = getAccentClass(taskList.color)
 
             const listTasks = tasksByTasklist[taskList._id] ?? []
-            const countText = `${listTasks.length} tarefas`
+            const count = typeof taskList.tasksCount === "number" ? taskList.tasksCount : listTasks.length
+            const countText = `${count} ${count > 1 ? "tarefas" : "tarefa"}`
             const isTasksLoading = tasksLoadingByTasklist[taskList._id] ?? false
             const tasksError = tasksErrorByTasklist[taskList._id] ?? null
 

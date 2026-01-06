@@ -22,6 +22,7 @@ export interface ITasklist {
   userId: string;
   createdAt: string;
   updatedAt: string;
+  tasksCount: number;
 }
 
 export interface ITasklistCreate {
