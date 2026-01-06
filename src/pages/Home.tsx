@@ -365,10 +365,10 @@ function Home() {
                   {isOpen ? (
                     <div className="flex flex-col gap-3">
                       <div className="flex flex-col gap-2 sm:flex-row">
-                        <Badge variant="outline" className={"sm:w-fit w-full rounded " + textClass}>
+                        <Badge variant="outline" className={"sm:w-fit w-full rounded bg-white/60 " + textClass}>
                           Cê criou em: {buildDateAndTime(taskList.createdAt)}
                         </Badge>
-                        <Badge variant="outline" className={"sm:w-fit w-full rounded " + textClass}>
+                        <Badge variant="outline" className={"sm:w-fit w-full rounded bg-white/60 " + textClass}>
                           Cê mexeu em: {buildDateAndTime(taskList.updatedAt)}
                         </Badge>
                       </div>
@@ -415,14 +415,14 @@ function Home() {
                                   "flex items-start justify-between gap-3 rounded-xl p-3"
                                 }
                               >
-                                <div className="flex items-start gap-3">
+                                <div className="flex items-center gap-3">
                                   <div className={
                                     (t.done ? "border-emerald-600 " : "border-amber-500 ") +
                                     "mt-1 h-8 w-1 rounded-full"
                                   } />
                                   <input
                                     type="checkbox"
-                                    className="mt-1 h-4 w-4 cursor-pointer"
+                                    className="h-4 w-4 cursor-pointer"
                                     checked={t.done}
                                     onChange={(e) => void patchTask(t._id, { done: e.target.checked })}
                                     disabled={isUpdating || isDeletingId === t._id}
