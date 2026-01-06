@@ -14,6 +14,9 @@ import {
 import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/auth/useAuth";
 import { ListColor, type ITasklist } from "@/models/tasklist";
+import type { ITask, ITaskPost, ITaskResponse } from "@/models/task";
+import { toast } from "@/components/ui/use-toast";
+import { Ban, Edit, Plus, Save, Trash2 } from "lucide-react";
 
 type TasklistListResponse =
   | ITasklist[]
@@ -30,6 +33,21 @@ function parseTasklists(response: TasklistListResponse): ITasklist[] {
   return []
 }
 
+type TaskListResponse =
+  | ITask[]
+  | { data: ITask[] }
+  | { data: { tasks: ITask[] } }
+
+function parseTasks(response: TaskListResponse): ITask[] {
+  if (Array.isArray(response)) return response
+  const data = response.data as unknown
+  if (Array.isArray(data)) return data
+  if (data && typeof data === "object" && Array.isArray((data as Record<string, unknown>).tasks)) {
+    return (data as { tasks: ITask[] }).tasks
+  }
+  return []
+}
+
 function Home() {
   const { user: authUser, status } = useAuth();
   const userId = authUser?.data.user._id;
@@ -37,7 +55,22 @@ function Home() {
   const [taskList, setTaskList] = useState<ITasklist[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [done, setDone] = useState(false);
+
+  const [openTasklist, setOpenTasklist] = useState<ITasklist | null>(null)
+
+  const [tasks, setTasks] = useState<ITask[]>([])
+  const [isTasksLoading, setIsTasksLoading] = useState(false)
+  const [tasksError, setTasksError] = useState<string | null>(null)
+
+  const [newTitle, setNewTitle] = useState("")
+  const [newNote, setNewNote] = useState("")
+  const [isCreating, setIsCreating] = useState(false)
+
+  const [editingTaskId, setEditingTaskId] = useState<string | null>(null)
+  const [editTitle, setEditTitle] = useState("")
+  const [editNote, setEditNote] = useState("")
+  const [isUpdating, setIsUpdating] = useState(false)
+  const [isDeletingId, setIsDeletingId] = useState<string | null>(null)
 
   const colorOptions = useMemo(() => Object.entries(ListColor), []);
 
@@ -115,6 +148,161 @@ function Home() {
     void run()
   }, [status, userId]);
 
+  useEffect(() => {
+    const run = async () => {
+      setTasksError(null)
+
+      if (!openTasklist?._id) {
+        setTasks([])
+        setNewTitle("")
+        setNewNote("")
+        cancelEdit()
+        return
+      }
+
+      setNewTitle("")
+      setNewNote("")
+      cancelEdit()
+
+      setIsTasksLoading(true)
+      try {
+        const response = await apiFetch<TaskListResponse>(`/api/tasks/${openTasklist._id}`, { method: "GET" })
+        setTasks(parseTasks(response))
+      } catch {
+        setTasksError("Não foi possível carregar as tarefas.")
+      } finally {
+        setIsTasksLoading(false)
+      }
+    }
+
+    void run()
+  }, [openTasklist?._id])
+
+  const createTask = async () => {
+    if (!openTasklist?._id) return
+
+    const trimmedTitle = newTitle.trim()
+    if (!trimmedTitle) {
+      toast({
+        variant: "warning",
+        title: "Título obrigatório",
+        description: "Informe um título para criar a tarefa.",
+      })
+      return
+    }
+
+    const body: ITaskPost = {
+      title: trimmedTitle,
+      note: newNote.trim() ? newNote.trim() : undefined,
+      done: false,
+      tasklistId: openTasklist._id,
+    }
+
+    setIsCreating(true)
+    try {
+      const created = await apiFetch<ITaskResponse>(`/api/tasks`, {
+        method: "POST",
+        body,
+      })
+      setTasks((prev) => [...prev, created.data])
+      setNewTitle(created.data.title)
+      setNewNote(created.data.note ?? "")
+      toast({
+        variant: "success",
+        title: "Tarefa criada",
+        description: "A tarefa foi criada com sucesso.",
+      })
+    } catch {
+      toast({
+        variant: "error",
+        title: "Erro ao criar",
+        description: "Não foi possível criar a tarefa. Tente novamente.",
+      })
+    } finally {
+      setIsCreating(false)
+    }
+  }
+
+  const startEdit = (task: ITask) => {
+    setEditingTaskId(task._id)
+    setEditTitle(task.title)
+    setEditNote(task.note ?? "")
+  }
+
+  const cancelEdit = () => {
+    setEditingTaskId(null)
+    setEditTitle("")
+    setEditNote("")
+  }
+
+  const patchTask = async (taskId: string, patch: { title?: string; note?: string; done?: boolean }) => {
+    if (!openTasklist?._id) return
+    setIsUpdating(true)
+    try {
+      await apiFetch<void>(`/api/tasks/${encodeURIComponent(taskId)}`, {
+        method: "PATCH",
+        body: patch,
+      })
+
+      setTasks((prev) =>
+        prev.map((t) => (t._id === taskId ? { ...t, ...patch, note: patch.note === undefined ? t.note : patch.note } : t))
+      )
+    } catch {
+      toast({
+        variant: "error",
+        title: "Erro ao atualizar",
+        description: "Não foi possível atualizar a tarefa.",
+      })
+    } finally {
+      setIsUpdating(false)
+    }
+  }
+
+  const saveEdit = async () => {
+    if (!editingTaskId) return
+
+    const trimmedTitle = editTitle.trim()
+    if (!trimmedTitle) {
+      toast({
+        variant: "warning",
+        title: "Título obrigatório",
+        description: "O título não pode ficar vazio.",
+      })
+      return
+    }
+
+    const nextNote = editNote.trim() ? editNote.trim() : ""
+    await patchTask(editingTaskId, {
+      title: trimmedTitle,
+      note: nextNote,
+    })
+    cancelEdit()
+  }
+
+  const deleteTask = async (taskId: string) => {
+    if (!openTasklist?._id) return
+    setIsDeletingId(taskId)
+    try {
+      await apiFetch<void>(`/api/tasks/${encodeURIComponent(taskId)}`, {
+        method: "DELETE",
+      })
+      setTasks((prev) => prev.filter((t) => t._id !== taskId))
+      toast({
+        variant: "success",
+        title: "Tarefa excluída",
+        description: "A tarefa foi excluída com sucesso.",
+      })
+    } catch {
+      toast({
+        variant: "error",
+        title: "Erro ao excluir",
+        description: "Não foi possível excluir a tarefa.",
+      })
+    } finally {
+      setIsDeletingId(null)
+    }
+  }
+
   return (
     <>
       <div className={'p-4'}>
@@ -148,22 +336,133 @@ function Home() {
                     </Badge>
                   </div>
                 </div>
-                <Dialog>
+                <Dialog open={openTasklist?._id === taskList._id} onOpenChange={(open) => setOpenTasklist(open ? taskList : null)}>
                   <DialogTrigger asChild>
                     <Button className={'mt-3 bg-coffee-success text-white cursor-pointer hover:bg-green-600 hover:scale-102'}>Ver lista</Button>
                   </DialogTrigger>
-                  <DialogContent className={'bg-white border-gray-200'}>
+                  <DialogContent className={'bg-white border-gray-200 sm:max-w-2xl'}>
                     <DialogHeader>
-                      <DialogTitle>Acessando a lista: {taskList.name}</DialogTitle>
+                      <DialogTitle>Lista: {taskList.name}</DialogTitle>
                     </DialogHeader>
-                    <DialogDescription asChild className="flex flex-col gap-2">
-                      <div className="flex items-center gap-2">
-                        <input 
-                          type="checkbox" 
-                          className="w-4 h-4 cursor-pointer" 
-                          checked={done} 
-                          onChange={(e) => setDone(e.target.checked)} />
-                        <label className={"cursor-text " + (done ? 'line-through' : '')}>Marcar como concluída</label>
+
+                    <DialogDescription asChild className="flex flex-col gap-3 p-2 max-h-[500px] overflow-y-auto">
+                      <div className="flex flex-col gap-3">
+                        <div className="flex flex-col gap-2">
+                          <label className="text-sm font-medium text-gray-700">Nova tarefa</label>
+                          <input
+                            className="w-full rounded-md border border-gray-200 px-3 py-2 text-sm"
+                            value={newTitle}
+                            placeholder="Título"
+                            onChange={(e) => setNewTitle(e.target.value)}
+                            disabled={isCreating}
+                          />
+                          <input
+                            className="w-full rounded-md border border-gray-200 px-3 py-2 text-sm"
+                            value={newNote}
+                            placeholder="Nota (opcional)"
+                            onChange={(e) => setNewNote(e.target.value)}
+                            disabled={isCreating}
+                          />
+                          <div className="flex justify-end">
+                            <Button
+                              className="bg-coffee-success text-white cursor-pointer hover:bg-green-600 hover:translate-y-1 transition-all"
+                              onClick={createTask}
+                              disabled={isCreating}
+                              title="Adicionar tarefa"
+                            >
+                              <Plus />
+                            </Button>
+                          </div>
+                        </div>
+
+                        {tasksError && <p className="text-sm text-racing-red-500">{tasksError}</p>}
+                        {isTasksLoading && <p className="text-sm text-gray-500">Carregando tarefas...</p>}
+
+                        {!isTasksLoading && !tasksError && (
+                          <div className="flex flex-col gap-2">
+                            {tasks.length === 0 ? (
+                              <p className="text-sm text-gray-500">Essa lista ainda não tem tarefas.</p>
+                            ) : (
+                              tasks.map((t) => (
+                                <div key={t._id} className="rounded-md border border-gray-200 p-3">
+                                  <div className="flex items-start justify-between gap-3">
+                                    <div className="flex items-start gap-3">
+                                      <input
+                                        type="checkbox"
+                                        className="mt-1 h-4 w-4 cursor-pointer"
+                                        checked={t.done}
+                                        onChange={(e) => void patchTask(t._id, { done: e.target.checked })}
+                                        disabled={isUpdating || isDeletingId === t._id}
+                                      />
+                                      {editingTaskId === t._id ? (
+                                        <div className="flex flex-col gap-2">
+                                          <input
+                                            className="w-full rounded-md border border-gray-200 px-3 py-2 text-sm"
+                                            value={editTitle}
+                                            onChange={(e) => setEditTitle(e.target.value)}
+                                            disabled={isUpdating}
+                                          />
+                                          <input
+                                            className="w-full rounded-md border border-gray-200 px-3 py-2 text-sm"
+                                            value={editNote}
+                                            onChange={(e) => setEditNote(e.target.value)}
+                                            disabled={isUpdating}
+                                          />
+                                          <div className="flex items-center justify-end gap-2">
+                                            <Button
+                                              className="bg-coffee-success text-white cursor-pointer hover:bg-green-600 hover:translate-y-1 transition-all"
+                                              onClick={() => void saveEdit()}
+                                              disabled={isUpdating}
+                                              title="Salvar"
+                                            >
+                                              <Save />
+                                            </Button>
+                                            <Button
+                                              variant="outline"
+                                              className="cursor-pointer text-racing-red-600 hover:bg-racing-red-50 hover:translate-y-1 transition-all"
+                                              onClick={cancelEdit}
+                                              disabled={isUpdating}
+                                              title="Cancelar"
+                                            >
+                                              <Ban />
+                                            </Button>
+                                          </div>
+                                        </div>
+                                      ) : (
+                                        <div className="flex flex-col">
+                                          <p className={(t.done ? "line-through " : "") + "font-medium"}>{t.title}</p>
+                                          {t.note ? <p className="text-sm text-gray-500">{t.note}</p> : null}
+                                        </div>
+                                      )}
+                                    </div>
+                                    {editingTaskId !== t._id ? (
+                                      <div className="flex items-center gap-2">
+                                        <Button
+                                          variant="outline"
+                                          className="cursor-pointer hover:translate-y-1 transition-all hover:bg-gray-50"
+                                          onClick={() => startEdit(t)}
+                                          disabled={isDeletingId === t._id}
+                                          title="Editar"
+                                        >
+                                          <Edit />
+                                        </Button>
+                                        <Button
+                                          variant="outline"
+                                          className="cursor-pointer border-racing-red-200 text-racing-red-600 hover:bg-racing-red-50 hover:translate-y-1 transition-all"
+                                          onClick={() => void deleteTask(t._id)}
+                                          disabled={isDeletingId === t._id}
+                                          title="Excluir"
+                                        >
+                                          <Trash2 />
+                                        </Button>
+                                      </div>
+                                    ) : null}
+                                  </div>
+                                </div>
+                              ))
+                            )}
+                          </div>
+                        )}
                       </div>
                     </DialogDescription>
                   </DialogContent>
