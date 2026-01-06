@@ -8,6 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { buildDateAndTime } from "@/lib/utils"
 import type { IResponse, IUserModel } from "@/models/user"
 import { toast } from "@/components/ui/use-toast"
+import { Save } from "lucide-react"
 
 function getInitials(name: string): string {
   const parts = name
@@ -198,7 +199,7 @@ function Profile() {
               onClick={onSaveName}
               disabled={isLoading || isSaving}
             >
-              {isSaving ? "Salvando..." : "Editar"}
+              {isSaving ? "Salvando..." : <Save />}
             </Button>
           </div>
         </CardContent>

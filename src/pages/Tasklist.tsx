@@ -16,6 +16,7 @@ import {
 import { buildDateAndTime } from "@/lib/utils"
 import { ListColor, type ITasklist, type ITasklistCreate, type ITasklistUpdate } from "@/models/tasklist"
 import { toast } from "@/components/ui/use-toast"
+import { Ban, Edit, Plus, Save, Trash2 } from "lucide-react"
 
 type TasklistListResponse =
   | ITasklist[]
@@ -333,8 +334,9 @@ function Tasklist() {
                 type="button"
                 className="bg-coffee-success text-white hover:bg-coffee-success/80 cursor-pointer"
                 onClick={openCreate}
+                title="Criar lista"
               >
-                Criar
+                <Plus />
               </Button>
             </DialogTrigger>
             <DialogContent className="bg-white border-gray-200">
@@ -417,16 +419,19 @@ function Tasklist() {
                     clearFormFeedback()
                   }}
                   disabled={isSubmitting}
+                  title="Cancelar"
+                  className="text-racing-red-600 hover:bg-racing-red-50 hover:translate-y-1 transition-all cursor-pointer"
                 >
-                  Cancelar
+                  <Ban />
                 </Button>
                 <Button
                   type="button"
-                  className="bg-coffee-success text-white hover:bg-coffee-success/80 cursor-pointer"
+                  className="bg-coffee-success text-white hover:bg-coffee-success/80 cursor-pointer hover:translate-y-1 transition-all"
                   onClick={onCreate}
                   disabled={isSubmitting}
+                  title="Salvar"
                 >
-                  {isSubmitting ? "Salvando..." : "Salvar"}
+                  {isSubmitting ? "Salvando..." : <Save />}
                 </Button>
               </DialogFooter>
             </DialogContent>
@@ -480,16 +485,18 @@ function Tasklist() {
                             variant="outline"
                             className="cursor-pointer hover:translate-y-1 transition-all"
                             onClick={() => openEdit(t)}
+                            title="Editar lista"
                           >
-                            Editar
+                            <Edit />
                           </Button>
                           <Button
                             type="button"
                             variant="outline"
                             className="text-racing-red-500 cursor-pointer hover:translate-y-1 transition-all"
                             onClick={() => openDelete(t)}
+                            title="Excluir lista"
                           >
-                            Excluir
+                            <Trash2 />
                           </Button>
                         </div>
                       </td>
@@ -580,16 +587,19 @@ function Tasklist() {
                     clearFormFeedback()
                   }}
                   disabled={isSubmitting}
+                  className="text-racing-red-600 hover:bg-racing-red-50 hover:translate-y-1 transition-all cursor-pointer"
+                  title="Cancelar"
                 >
-                  Cancelar
+                  <Ban />
                 </Button>
                 <Button
                   type="button"
-                  className="bg-coffee-success text-white hover:bg-coffee-success/80 cursor-pointer"
+                  className="bg-coffee-success text-white hover:bg-coffee-success/80 cursor-pointer hover:translate-y-1 transition-all"
                   onClick={onUpdate}
                   disabled={isSubmitting}
+                  title="Salvar"
                 >
-                  {isSubmitting ? "Salvando..." : "Salvar"}
+                  {isSubmitting ? "Salvando..." : <Save />}
                 </Button>
               </DialogFooter>
             </DialogContent>
@@ -607,6 +617,8 @@ function Tasklist() {
                 <DialogTitle>Excluir tasklist</DialogTitle>
                 <DialogDescription>
                   Tem certeza que deseja excluir a lista "{deleting?.name}"?
+                  <br />
+                  <small className="text-xs text-gray-500">(Essa ação não pode ser desfeita e todas as tarefas serão perdidas)</small>
                 </DialogDescription>
               </DialogHeader>
 
@@ -619,17 +631,20 @@ function Tasklist() {
                     setDeleting(null)
                   }}
                   disabled={isDeleting}
+                  className="text-racing-red-600 hover:bg-racing-red-50 hover:translate-y-1 transition-all cursor-pointer"
+                  title="Cancelar"
                 >
-                  Cancelar
+                  <Ban />
                 </Button>
                 <Button
                   type="button"
                   variant="outline"
-                  className="text-racing-red-500 cursor-pointer"
+                  className="text-coffee-success cursor-pointer hover:translate-y-1 transition-all"
                   onClick={() => void confirmDelete()}
                   disabled={isDeleting || !deleting}
+                  title="Excluir"
                 >
-                  {isDeleting ? "Excluindo..." : "Excluir"}
+                  {isDeleting ? "Excluindo..." : <Trash2 />}
                 </Button>
               </DialogFooter>
             </DialogContent>
