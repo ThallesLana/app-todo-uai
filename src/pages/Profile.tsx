@@ -195,7 +195,7 @@ function Profile() {
           <div className="mt-6 flex items-center justify-end">
             <Button
               type="button"
-              className="bg-coffee-success text-white hover:bg-coffee-success/80 cursor-pointer"
+              className="bg-coffee-success text-white hover:bg-coffee-success/80 cursor-pointer hover:translate-y-1 transition-all"
               onClick={onSaveName}
               disabled={isLoading || isSaving}
             >
