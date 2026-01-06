@@ -99,6 +99,12 @@ function Home() {
     return mapped.join(" ")
   }
 
+  const toAccentClass = (classes: string): string => {
+    const tokens = classes.split(/\s+/).filter(Boolean)
+    const mapped = tokens.map((token) => (token.startsWith("bg-") ? token.replace(/^bg-/, "accent-") : token))
+    return mapped.join(" ")
+  }
+
   const getColorClassWithAlpha = (value: string | undefined, alpha?: number): string => {
     const classes = getColorClass(value)
     if (!classes) return ""
@@ -109,6 +115,11 @@ function Home() {
   const getBorderClassWithAlpha = (value: string | undefined, alpha?: number): string => {
     const classes = getColorClassWithAlpha(value, alpha)
     return classes ? toBorderClass(classes) : ""
+  }
+
+  const getAccentClass = (value: string | undefined): string => {
+    const classes = getColorClass(value)
+    return classes ? toAccentClass(classes) : ""
   }
 
   const isDarkColor = (value: string | undefined): boolean => {
@@ -328,6 +339,7 @@ function Home() {
             const colorClass = getColorClassWithAlpha(taskList.color, 50);
             const borderClass = getBorderClassWithAlpha(taskList.color);
             const textClass = isDarkColor(taskList.color) ? "text-white" : "";
+            const accentClass = getAccentClass(taskList.color)
 
             const listTasks = tasksByTasklist[taskList._id] ?? []
             const countText = `${listTasks.length} tarefas`
@@ -411,39 +423,37 @@ function Home() {
                               <div
                                 key={t._id}
                                 className={
-                                  (t.done ? "bg-emerald-100/50 " : "bg-white/70 ") +
-                                  "flex items-start justify-between gap-3 rounded-xl p-3"
+                                  "flex items-center justify-between gap-3 p-3 bg-primary/5 rounded-xl border-l-4 " +
+                                  (borderClass ? borderClass : "border-primary")
                                 }
                               >
                                 <div className="flex items-center gap-3">
-                                  <div className={
-                                    (t.done ? "border-emerald-600 " : "border-amber-500 ") +
-                                    "mt-1 h-8 w-1 rounded-full"
-                                  } />
                                   <input
                                     type="checkbox"
-                                    className="h-4 w-4 cursor-pointer"
+                                    className={"h-4 w-4 cursor-pointer " + accentClass}
                                     checked={t.done}
                                     onChange={(e) => void patchTask(t._id, { done: e.target.checked })}
                                     disabled={isUpdating || isDeletingId === t._id}
                                   />
 
                                   {editingTaskId === t._id ? (
-                                    <div className="flex lex-col gap-2 sm:flex-row">
-                                      <input
-                                        className="w-full rounded-md border border-amber-200 bg-white px-3 py-2 text-sm"
-                                        value={editTitle}
-                                        placeholder="Título"
-                                        onChange={(e) => setEditTitle(e.target.value)}
-                                        disabled={isUpdating}
-                                      />
-                                      <input
-                                        className="w-full rounded-md border border-amber-200 bg-white px-3 py-2 text-sm"
-                                        value={editNote}
-                                        placeholder="Nota (opcional)"
-                                        onChange={(e) => setEditNote(e.target.value)}
-                                        disabled={isUpdating}
-                                      />
+                                    <div className="flex flex-col gap-2">
+                                      <div className="flex flex-col gap-2 sm:flex-row">
+                                        <input
+                                          className="w-full rounded-md border border-amber-200 bg-white px-3 py-2 text-sm"
+                                          value={editTitle}
+                                          placeholder="Título"
+                                          onChange={(e) => setEditTitle(e.target.value)}
+                                          disabled={isUpdating}
+                                        />
+                                        <input
+                                          className="w-full rounded-md border border-amber-200 bg-white px-3 py-2 text-sm"
+                                          value={editNote}
+                                          placeholder="Nota (opcional)"
+                                          onChange={(e) => setEditNote(e.target.value)}
+                                          disabled={isUpdating}
+                                        />
+                                      </div>
                                       <div className="flex items-center gap-2">
                                         <Button
                                           className="bg-coffee-success text-white cursor-pointer hover:bg-green-600 hover:translate-y-1 transition-all"
@@ -466,10 +476,8 @@ function Home() {
                                     </div>
                                   ) : (
                                     <div className="flex flex-col">
-                                      <p className={(t.done ? "line-through text-amber-900/50 " : "text-amber-950 ") + "font-medium"}>
-                                        {t.title}
-                                      </p>
-                                      {t.note ? <p className="text-sm text-amber-900/70">{t.note}</p> : null}
+                                      <p className={(t.done ? "line-through opacity-70 " : "") + "font-medium"}>{t.title}</p>
+                                      {t.note ? <p className="text-sm opacity-70">{t.note}</p> : null}
                                     </div>
                                   )}
                                 </div>
