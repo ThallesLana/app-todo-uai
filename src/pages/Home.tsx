@@ -318,11 +318,7 @@ function Home() {
   return (
     <>
       <div className={'min-h-screen p-6'}>
-        <div className={'mx-auto w-full max-w-3xl'}>
-          {/* <div className={'mb-6 flex items-center justify-between'}>
-            <p className={'text-2xl font-bold text-amber-900'}>Todo Uai</p>
-          </div> */}
-
+        <div className={'mx-auto w-full max-w-3xl space-y-4'}>
           {error && <p className={'w-full text-center text-racing-red-500'}>{error}</p>}
 
           {isLoading && <p className={'w-full text-center text-gray-500'}>Carregando...</p>}
